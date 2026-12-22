@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+# fichas de marca ficam so no computador
+skills/cineaista/marcas/*
+!skills/cineaista/marcas/_modelo.md
+# saidas
+saida/
+analise-*/
+_parcial-*
+*.mp4

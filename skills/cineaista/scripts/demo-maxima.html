@@ -1,0 +1,74 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Demo da referência máxima</title>
+<style>html,body{margin:0;background:#111;height:100%;display:grid;place-items:center}canvas{height:100vh;display:block}</style>
+<canvas id="c" width="1080" height="1920"></canvas><script>
+// Marca fictícia. 18 s, 9:16, 120 BPM. O quadro depende só de t: seek(segundos). Clique para tocar.
+const W=1080,H=1920,DUR=18,c=document.getElementById('c'),x=c.getContext('2d');
+const MARCA='TOMBO',FONTE='"Arial Black",Impact,sans-serif';
+const SABORES=[{n:'LARANJA',a:'#ff5a1f',b:'#ffb000',f:'#e23d08'},{n:'KIWI',a:'#ff2e88',b:'#25b52b',f:'#e01670'},{n:'ABACAXI',a:'#ffc400',b:'#ff8a00',f:'#eaa800'},{n:'MELANCIA',a:'#0aa53a',b:'#ff5c74',f:'#078a2f'}];
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,b)=>lim((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
+const sai=k=>1-Math.pow(1-k,4),ambos=k=>k<.5?8*k**4:1-Math.pow(-2*k+2,4)/2;
+const sorte=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const tela=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+function rotulo(s){ // volta completa da lata: frente em x=512, verso em x=0/1024*2
+  const o=tela(2048,1200),g=o.getContext('2d'),r=sorte(7);g.fillStyle=s.a;g.fillRect(0,0,2048,1200);
+  g.fillStyle=s.b;for(const d of[0,1024]){g.beginPath();g.moveTo(d+300,1200);g.lineTo(d+930,420);g.lineTo(d+1024,420);g.lineTo(d+1024,1200);g.fill()}
+  g.fillStyle='#fff';g.textAlign='center';g.save();g.translate(512,520);g.rotate(-Math.PI/2);g.font='210px '+FONTE;g.textBaseline='middle';g.fillText(MARCA,-40,0);g.restore();
+  g.font='46px '+FONTE;g.fillText(s.n,512,1090);
+  g.fillStyle='#111';g.fillRect(1380,300,300,330);g.fillStyle='#fff';for(let i=0;i<9;i++)g.fillRect(1400,320+i*33,260,14); // verso
+  for(let i=0;i<620;i++){const X=r()*2048,Y=r()*1200,q=3+r()*r()*15;let G=g.createRadialGradient(X-q*.3,Y-q*.4,0,X,Y,q);G.addColorStop(0,'#fffc');G.addColorStop(.35,'#fff3');G.addColorStop(.8,'#0002');G.addColorStop(1,'#0000');g.fillStyle=G;g.beginPath();g.ellipse(X,Y,q,q*1.2,0,0,7);g.fill()}
+  return o}
+const R=SABORES.map(rotulo),corpo=tela(700,1300),k=corpo.getContext('2d');
+// Lata com a arte enrolada no cilindro. giro em voltas; borrao = quanto girou durante o quadro.
+function lata(i,cx,cy,larg,ang=0,giro=0,borrao=0,brilho=0,sombra=0){
+  k.globalAlpha=1;k.globalCompositeOperation='source-over';k.clearRect(0,0,700,1300);const w=560,h=1090,X0=70,Y0=105,n=Math.abs(borrao)>.002?28:1;
+  for(let m=0;m<n;m++){k.globalAlpha=1/(m+1);const g=giro+borrao*(m/n-.5);
+    for(let q=0;q<w;q+=2){const u=Math.asin((q+1)/w*2-1)/(2*Math.PI),X=((u+.25+g)%1+1)%1*2048;k.drawImage(R[i],Math.min(X,2044),0,3,1200,X0+q,Y0,2.6,h)}}
+  k.globalAlpha=1;let g=k.createLinearGradient(X0,0,X0+w,0);[[0,'#000b'],[.1,'#0003'],[.2,'#fff7'],[.3,'#fff0'],[.68,'#0000'],[.88,'#0006'],[.95,'#fff3'],[1,'#000b']].forEach(v=>g.addColorStop(...v));k.fillStyle=g;k.fillRect(X0,Y0,w,h);
+  if(brilho>0&&brilho<1){const b=X0-200+brilho*(w+400);g=k.createLinearGradient(b-130,0,b+130,60);g.addColorStop(0,'#fff0');g.addColorStop(.5,'#fff9');g.addColorStop(1,'#fff0');k.fillStyle=g;k.fillRect(X0,Y0,w,h)}
+  g=k.createLinearGradient(X0,0,X0+w,0);[[0,'#667'],[.2,'#fff'],[.45,'#9aa'],[.7,'#eef'],[1,'#556']].forEach(v=>g.addColorStop(...v));k.fillStyle=g;
+  k.beginPath();k.moveTo(X0,Y0+2);k.lineTo(X0+48,42);k.lineTo(X0+w-48,42);k.lineTo(X0+w,Y0+2);k.ellipse(350,Y0+2,w/2,18,0,0,Math.PI);k.fill();k.beginPath();k.ellipse(350,42,w/2-44,20,0,0,7);k.fill();k.fillStyle='#89a';k.beginPath();k.ellipse(350,43,w/2-66,12,0,0,7);k.fill();
+  k.fillStyle=g;k.beginPath();k.moveTo(X0,Y0+h-2);k.lineTo(X0+42,Y0+h+50);k.ellipse(350,Y0+h+50,w/2-42,16,0,Math.PI,0,true);k.lineTo(X0+w,Y0+h-2);k.ellipse(350,Y0+h-2,w/2,16,0,0,Math.PI);k.fill();
+  const e=larg/w;x.save();x.translate(cx,cy);x.rotate(ang);if(sombra){x.shadowColor='#0008';x.shadowBlur=60;x.shadowOffsetX=sombra;x.shadowOffsetY=sombra*.7}x.drawImage(corpo,-350*e,-650*e,700*e,1300*e);x.restore()}
+
+const LJ='#ff4a12',PT='#0b0908',BR='#fff',cor=v=>{x.fillStyle=v;x.fillRect(0,0,W,H)};
+// ALFABETO PARAMÉTRICO: cada letra é um traço. Muda largura e altura sem engordar nem afinar o traço.
+const AL={A:['0,1 0,0 1,0 1,1','0,.62 1,.62'],B:['0,0 .94,0 .94,.5 0,.5','0,.5 1,.5 1,1 0,1 0,0'],C:['.98,0 0,0 0,1 .98,1'],E:['!1,0 0,0 0,1 1,1','0,.5 .9,.5'],F:['!1,0 0,0 0,1','0,.52 .9,.52'],G:['1,.14 1,0 0,0 0,1 1,1 1,.6 .66,.6'],I:['.5,0 .5,1'],J:['1,0 1,1 0,1 0,.7'],L:['!0,0 0,1 1,1'],M:['0,1 0,0 1,0 1,1','.5,0 .5,1'],N:['!0,1 0,0 1,1 1,0'],O:['.5,0 1,0 1,1 0,1 0,0 .5,0'],P:['0,1 0,0 1,0 1,.58 0,.58'],R:['0,1 0,0 1,0 1,.56 0,.56','.45,.56 1,1'],S:['.97,0 0,0 0,.5 1,.5 1,1 .03,1'],T:['0,0 1,0','.5,0 .5,1'],V:['!0,0 .5,1 1,0']};
+function letra(ch,X,Y,w,h,s,tinta,linha){s=Math.min(s,w*(ch=='I'?1:ch=='M'?.275:.41),h*.26);
+  const d=(g,esp,co)=>{g.strokeStyle=co;g.lineWidth=esp;g.lineCap='square';g.miterLimit=20;for(let v of AL[ch]){const reto=v[0]=='!';if(reto)v=v.slice(1);const P=v.split(' ').map(q=>q.split(',').map(Number)).map(([a,b])=>[X+s/2+a*(w-s),Y+s/2+b*(h-s)]);g.lineJoin='miter';g.beginPath();g.moveTo(...P[0]);for(let i=1;i<P.length;i++){if(!reto&&i<P.length-1){const r=Math.min(s*.95,Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])*.49,Math.hypot(P[i][0]-P[i+1][0],P[i][1]-P[i+1][1])*.49);g.arcTo(...P[i],...P[i+1],r)}else g.lineTo(...P[i])}g.stroke()}};
+  if(!linha){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();d(x,s,tinta);x.restore();return}
+  k2.setTransform(1,0,0,1,0,0);k2.globalCompositeOperation='source-over';k2.clearRect(0,0,W,H);d(k2,s,tinta);k2.globalCompositeOperation='destination-out';d(k2,s-linha*2,'#000');k2.lineCap='butt';x.drawImage(aux,0,0)}
+const aux=tela(W,H),k2=aux.getContext('2d');
+// Palavra em uma caixa. pesos = largura relativa de cada letra; f(i) = [dx,dy,altura] por letra.
+function palavra(pal,X,Y,larg,alt,tr,tinta,o={}){const n=[...pal],v=o.vao??tr*.16,ps=n.map((a,i)=>(a=='I'?.34:a=='M'?1.62:1)*(o.peso?o.peso(i,n.length):1)),tot=ps.reduce((a,b)=>a+b),u=larg-v*(n.length-1);let q=X;
+  n.forEach((a,i)=>{const w=ps[i]/tot*u,[dx,dy,ex]=o.f?o.f(i):[0,0,0];letra(a,q+dx,Y+dy,w,alt+ex,tr,tinta,o.linha);q+=w+v})}
+const mola=(t,f=3.2,a=5)=>t<=0?1:Math.exp(-a*t)*Math.cos(2*Math.PI*f*t);
+const bat=(t,b=.5)=>Math.exp(-7*(t%b)); // pulso na batida
+function fatia(X,Y,r,ang){x.save();x.translate(X,Y);x.rotate(ang);x.shadowColor='#0007';x.shadowBlur=45;x.shadowOffsetX=26;x.shadowOffsetY=34;x.fillStyle='#ff8a00';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.shadowColor='#0000';x.fillStyle='#fff1cf';x.beginPath();x.arc(0,0,r*.91,0,7);x.fill();for(let i=0;i<9;i++){x.save();x.rotate(i*Math.PI*2/9);const g=x.createLinearGradient(0,0,0,-r*.85);g.addColorStop(0,'#ffc23d');g.addColorStop(1,'#ff7a00');x.fillStyle=g;x.beginPath();x.moveTo(0,-r*.07);x.quadraticCurveTo(r*.33,-r*.62,r*.2,-r*.8);x.quadraticCurveTo(0,-r*.9,-r*.2,-r*.8);x.quadraticCurveTo(-r*.33,-r*.62,0,-r*.07);x.fill();x.restore()}x.restore()}
+function aneis(cx,cy,w,h,t,tinta){for(let i=22;i>=0;i--){const d=i*52+(t*2%1)*52,on=Math.max(0,1-Math.abs(d-(t%.5)/.5*1250)/330);x.strokeStyle=tinta;x.globalAlpha=.32+.68*on;x.lineWidth=5+9*on;const a=w/2+d,b=h/2+d;x.beginPath();x.roundRect(cx-a,cy-b,a*2,b*2,70+d*.8);x.stroke()}x.globalAlpha=1}
+const CENAS=[
+// 1 · nome: as letras fecham como persiana, uma de cima e outra de baixo
+[0,1.5,t=>{cor(BR);palavra(MARCA,40,120,1000,1680,130,LJ,{vao:16,f:i=>{const e=sai(p(t,i*.06,.34+i*.06)),s=ambos(p(t,1.05+i*.03,1.35+i*.03)),q=i%2?1:-1;return[0,q*2000*(1-e)-q*2000*s+q*14*bat(t),0]}})}],
+// 2 · ESTICA: uma letra por vez fica comprida; as linhas atrasam
+[2,4.5,t=>{const u=t-2;cor(LJ);for(let r=0;r<7;r++){const v=u-r*.07,e=sai(p(v,0,.35)),pos=mix(-1.2,6.2,ambos(p(v,.25,1.9))),f=ambos(p(v,2.02,2.35));palavra('ESTICA',50+1150*(1-e)-1250*f,62+r*258,980,240,58,BR,{vao:12,peso:i=>1+13*Math.exp(-((i-pos)**2)*2.2)})}}],
+// 3 · FERVE: as letras borbulham cada uma no seu tempo
+[4.5,6,t=>{const u=t-4.5;cor(LJ);palavra('FERVE',50,330,980,1260,124,PT,{vao:16,f:i=>{const a=u-i*.045,e=sai(p(a,0,.28)),f=ambos(p(a,1.05,1.4)),b=Math.sin(u*13+i*1.9)*46+Math.sin(u*21+i*4.1)*16;return[0,(1-e)*1700+b-1900*f,0]}})}],
+// 4 · APERTA: a palavra passa larga, é espremida e volta
+[6,7.5,t=>{const u=t-6;cor(PT);const a=ambos(p(u,0,.62)),b=sai(p(u,.62,.85)),d=mola(u-.85,2.6,5)*(u>.85?1:0);const L=u<.62?mix(3900,2600,a):mix(2600,330,b)+(u>.85?650*(1-d):0),X=u<.62?mix(60,-1600,a):540-L/2;palavra('APERTA',u<.62?X:mix(-1600,540-L/2,b),330,L,1260,150,LJ,{vao:14})}],
+// 5 · PINGA: cai, para, escorre para baixo e solta
+[7.5,9,t=>{const u=t-7.5;cor(LJ);palavra('PINGA',50,560,980,640,120,BR,{vao:16,f:i=>{const a=u-i*.06,e=p(a,0,.3),cai=e<1?-(1-e*e)*1500:-70*Math.abs(mola(a-.3,2.2,7)),es=i%2?760*ambos(p(a,.45,1.05)):300*ambos(p(a,.6,1.1)),so=p(a,1.05,1.3);return[0,cai+2000*so*so,es]}})}],
+// 6 · GOLE GOLE: cheio e contorno trocam na batida
+[9,10,t=>{const u=t-9;cor(u<.5?LJ:PT);for(let r=0;r<4;r++){const ch=(r+Math.floor(u*8))%2==0,e=sai(p(u,r*.04,.22+r*.04));palavra('GOLE',mix(r%2?1200:-1100,50,e),70+r*452,980,424,84,u<.5?BR:LJ,{vao:16,linha:ch?0:8})}}],
+// 7 · produto parado no centro; a linha inteira passa por ele; os anéis pulsam
+[10,13,t=>{const u=t-10,i=Math.min(3,Math.floor(u/.75)),v=u-i*.75,s=SABORES[i];cor(PT);const g=x.createRadialGradient(540,960,100,540,960,1100);g.addColorStop(0,s.a);g.addColorStop(1,'#0000');x.globalAlpha=.25+.55*bat(u);x.fillStyle=g;x.fillRect(0,0,W,H);x.globalAlpha=1;aneis(540,960,520,1120,u,s.a);lata(i,540,960,mix(600,470,sai(p(v,0,.3))),0,mix(-.1,.02,sai(p(v,0,.45))),v<.12?.05:0,p(v,.15,.7),20)}],
+// 8 · parede: abre a câmera, colunas em sentidos opostos
+[13,14,t=>{const u=t-13,z=mix(2.5,.92,sai(p(u,0,.8)));cor(PT);x.save();x.translate(540,960);x.scale(z,z);x.translate(-540,-960);for(let C=-1;C<7;C++)for(let r=-2;r<6;r++)lata(((C+r)%4+4)%4,90+C*182,240+r*400+(C%2?1:-1)*(u*190-60),158,0,.02);x.restore()}],
+// 9 · fecho: a lata é o centro; o nome fica atrás e a fruta gira em volta, passando na frente e atrás
+[13.5,18,t=>{const u=t-13.5,e=sai(p(u,0,.45));cor(LJ);const F=n=>{for(let i=0;i<5;i++){const g=u*1.15+i*Math.PI*2/5,z=Math.sin(g);if((z>0)===n)fatia(540+Math.cos(g)*mix(1100,430,e),1190+z*345+i*14-28,mix(105,168,(z+1)/2),g*1.6)}};
+  palavra(MARCA,40,mix(-1500,150,e),1000,1620,130,BR,{vao:16,f:i=>[0,Math.sin(u*2.2+i*.9)*12,0]});F(false);lata(0,540,mix(2500,1000,sai(p(u,.12,.6))),mix(560,535,p(u,.5,4.5))*(1+.02*bat(u)),0,mix(-.35,.03,sai(p(u,.12,.8))),u<.7?.02:0,p(u,.7,1.6),24);F(true)}]];
+// Roteiro: ordem das cenas e onde cada uma começa. Troque a ordem aqui; o tempo interno de cada cena não muda.
+const ORDEM=[[4,1.5],[6,3],[2,1.5],[7,1],[1,2.5],[5,1],[3,1.5],[0,1.5],[8,4.5]];
+{let q=0;const L=ORDEM.map(([n,dur])=>{const [ini,,des]=CENAS[n],a=q;q+=dur;return[a,q,t=>des(t-a+ini)]});CENAS.splice(0,CENAS.length,...L)}
+function seek(t){t=lim(t,0,DUR-1e-6);const d=CENAS.find(s=>t>=s[0]&&t<s[1]);x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;d[2](t)}
+window.seek=seek;window.DUR=DUR;seek(0);
+let t0=0;c.onclick=()=>{t0=t0?0:performance.now();const f=a=>{if(!t0)return;seek((a-t0)/1000%DUR);requestAnimationFrame(f)};requestAnimationFrame(f)};
+</script></html>
