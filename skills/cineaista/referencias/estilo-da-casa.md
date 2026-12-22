@@ -1,6 +1,6 @@
 # Estilo da casa
 
-Direção padrão desta skill, tirada de 61 vídeos avaliados um a um. Aproveite a técnica, nunca o nome, a frase, a trilha ou o visual registrado de outra marca.
+Direção padrão desta skill, tirada de 61 vídeos avaliados um a um. Aproveite a técnica, nunca o nome, a frase, a trilha ou o visual registrado de outra marca. Quadros de todos os aprovados: `biblioteca.md`.
 
 | Nível | Referência | Use para | Modelo em código |
 |---|---|---|---|
@@ -105,10 +105,10 @@ Medido, não escutado. A versão de identidade tem ataques regulares, um a cada 
 ---
 
 # O que os votos ensinaram
-50 vídeos avaliados em 21/12/2026: 24 aprovados, 24 recusados, 2 sem voto. As causas abaixo são **leitura minha dos dois grupos, a confirmar com a pessoa**.
+50 vídeos avaliados em 21/12/2026: 24 aprovados e 26 recusados. As causas abaixo são **leitura minha dos dois grupos, a confirmar com a pessoa**.
 
 **Aprovados:** Mirinda x Mat Voyce, Coca-Cola tipográfica, Sprite Real Magic, suco com faixas de cor, suco de laranja, Burger King, Fresco, dois de sabor com nome atrás da lata, Olipop com palavra repetida, Casamançaise, hambúrguer, pizza, Coca-Cola ilustrada, Pepsi (2), Beep, Hóra, SiPop, Piazzetta, tipografia laranja e preta, Hozier, Bauhaus, Red Hot Chili Peppers.
-**Recusados:** Poppi (4), Ghia, Red Bull amador, Luar, suco com nome atrás, Olipop (2), Boom Chicka Pop, Pulp Up, Juice Up, Matcha Yuzu, Fanta (3), suco com faixas, Dr Pepper, Del Monte, suco em contorno, Tropicana, Lay's, Sahara.
+**Recusados:** Poppi (4), Ghia, Red Bull amador, Luar, suco com nome atrás, Olipop (2), Boom Chicka Pop, Pulp Up, Juice Up, Matcha Yuzu, Fanta (3), Sprite cinética, suco com faixas, Dr Pepper, Del Monte, suco em contorno, Tropicana, Lay's (2), Sahara.
 
 | Tende a aprovar | Tende a recusar |
 |---|---|

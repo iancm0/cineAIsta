@@ -1,0 +1,139 @@
+<!DOCTYPE html><html lang="pt-BR"><meta charset="utf-8"><title>Modelo de lançamento</title>
+<style>html,body{margin:0;background:#111;height:100%;display:grid;place-items:center}canvas{height:100vh;display:block}</style>
+<canvas id="c" width="1080" height="1920"></canvas><!-- Logo oficial: rode marca.py com --nome LOGO_MARCA e --nome LOGO_NOVA, copie os .js para esta pasta e tire o comentario:
+<script src="LOGO_MARCA.js"></script><script src="LOGO_NOVA.js"></script>
+-->
+<script>
+// MODELO DE LANÇAMENTO. Marca fictícia: TOMBO vira TOMBO SOL, em duas versões. 21 s, 9:16, 42 batidas.
+// Para usar: 1) troque BPM pela batida medida na trilha; 2) troque marca, versões, frases e o contorno do produto;
+// 3) preencha SEQ com os quadros 3D. O desenho depende só do quadro: seek(segundos), em qualquer ordem. Clique para tocar.
+const W=1080,H=1920,FPS=30,BPM=+(new URLSearchParams(location.search).get('bpm')||120)/* o mesmo --bpm do 3D: ?bpm=139 */,BEAT=60/BPM,TOTAL=42,DUR=TOTAL*BEAT,c=document.getElementById('c');let x=c.getContext('2d');
+const MARCA='TOMBO',NOVA='SOL',FONTE='"Arial Black",Impact,sans-serif';
+const SABORES=[{n:'ORIGINAL',a:'#ff4a12',b:'#ffb000'},{n:'ZERO',a:'#17130f',b:'#ff4a12'}]; // 0 = original, 1 = zero
+// Quadros 3D com fundo transparente, 1080x1920: SEQ.hero={pasta:'../saida/3d/hero',passo:1}
+// procura 0000.webp, 0001.webp... passo 3 = previa com 1 a cada 3 quadros. Vazio = lata desenhada aqui.
+// Sem editar: demo-lancamento.html?seq=../saida/3d&passo=1 liga todas as tomadas de 3d/tomadas.py.
+const SEQ={};{const q=new URLSearchParams(location.search),d=q.get('seq');if(d)for(const n of['hero','ben1','ben2','ben3','sabor','versoes','dupla'])SEQ[n]={pasta:d+'/'+n,passo:+(q.get('passo')||1)}}
+const lim=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),p=(t,a,b)=>lim((t-a)/(b-a)),mix=(a,b,k)=>a+(b-a)*k;
+const sai=k=>1-Math.pow(1-k,4),ambos=k=>k<.5?8*k**4:1-Math.pow(-2*k+2,4)/2;
+const sorte=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const tela=(w,h)=>Object.assign(document.createElement('canvas'),{width:w,height:h});
+function rotulo(s){ // volta completa da lata: frente em x=512, verso em x=0/1024*2
+  const o=tela(2048,1200),g=o.getContext('2d'),r=sorte(7);g.fillStyle=s.a;g.fillRect(0,0,2048,1200);
+  g.fillStyle=s.b;for(const d of[0,1024]){g.beginPath();g.moveTo(d+300,1200);g.lineTo(d+930,420);g.lineTo(d+1024,420);g.lineTo(d+1024,1200);g.fill()}
+  g.fillStyle='#fff';g.textAlign='center';g.save();g.translate(512,520);g.rotate(-Math.PI/2);g.font='210px '+FONTE;g.textBaseline='middle';g.fillText(MARCA,-40,0);g.restore();
+  g.font='46px '+FONTE;g.fillText(s.n,512,1090);
+  g.fillStyle='#111';g.fillRect(1380,300,300,330);g.fillStyle='#fff';for(let i=0;i<9;i++)g.fillRect(1400,320+i*33,260,14); // verso
+  for(let i=0;i<620;i++){const X=r()*2048,Y=r()*1200,q=3+r()*r()*15;let G=g.createRadialGradient(X-q*.3,Y-q*.4,0,X,Y,q);G.addColorStop(0,'#fffc');G.addColorStop(.35,'#fff3');G.addColorStop(.8,'#0002');G.addColorStop(1,'#0000');g.fillStyle=G;g.beginPath();g.ellipse(X,Y,q,q*1.2,0,0,7);g.fill()}
+  return o}
+const R=SABORES.map(rotulo),corpo=tela(700,1300),k=corpo.getContext('2d');
+// Lata com a arte enrolada no cilindro. giro em voltas; borrao = quanto girou durante o quadro.
+function lata(i,cx,cy,larg,ang=0,giro=0,borrao=0,brilho=0,sombra=0){
+  k.globalAlpha=1;k.globalCompositeOperation='source-over';k.clearRect(0,0,700,1300);const w=560,h=1090,X0=70,Y0=105,n=Math.abs(borrao)>.002?28:1;
+  for(let m=0;m<n;m++){k.globalAlpha=1/(m+1);const g=giro+borrao*(m/n-.5);
+    for(let q=0;q<w;q+=2){const u=Math.asin((q+1)/w*2-1)/(2*Math.PI),X=((u+.25+g)%1+1)%1*2048;k.drawImage(R[i],Math.min(X,2044),0,3,1200,X0+q,Y0,2.6,h)}}
+  k.globalAlpha=1;let g=k.createLinearGradient(X0,0,X0+w,0);[[0,'#000b'],[.1,'#0003'],[.2,'#fff7'],[.3,'#fff0'],[.68,'#0000'],[.88,'#0006'],[.95,'#fff3'],[1,'#000b']].forEach(v=>g.addColorStop(...v));k.fillStyle=g;k.fillRect(X0,Y0,w,h);
+  if(brilho>0&&brilho<1){const b=X0-200+brilho*(w+400);g=k.createLinearGradient(b-130,0,b+130,60);g.addColorStop(0,'#fff0');g.addColorStop(.5,'#fff9');g.addColorStop(1,'#fff0');k.fillStyle=g;k.fillRect(X0,Y0,w,h)}
+  g=k.createLinearGradient(X0,0,X0+w,0);[[0,'#667'],[.2,'#fff'],[.45,'#9aa'],[.7,'#eef'],[1,'#556']].forEach(v=>g.addColorStop(...v));k.fillStyle=g;
+  k.beginPath();k.moveTo(X0,Y0+2);k.lineTo(X0+48,42);k.lineTo(X0+w-48,42);k.lineTo(X0+w,Y0+2);k.ellipse(350,Y0+2,w/2,18,0,0,Math.PI);k.fill();k.beginPath();k.ellipse(350,42,w/2-44,20,0,0,7);k.fill();k.fillStyle='#89a';k.beginPath();k.ellipse(350,43,w/2-66,12,0,0,7);k.fill();
+  k.fillStyle=g;k.beginPath();k.moveTo(X0,Y0+h-2);k.lineTo(X0+42,Y0+h+50);k.ellipse(350,Y0+h+50,w/2-42,16,0,Math.PI,0,true);k.lineTo(X0+w,Y0+h-2);k.ellipse(350,Y0+h-2,w/2,16,0,0,Math.PI);k.fill();
+  const e=larg/w;x.save();x.translate(cx,cy);x.rotate(ang);if(sombra){x.shadowColor='#0008';x.shadowBlur=60;x.shadowOffsetX=sombra;x.shadowOffsetY=sombra*.7}x.drawImage(corpo,-350*e,-650*e,700*e,1300*e);x.restore()}
+
+const LJ='#ff4a12',PT='#0b0908',BR='#fff',cor=v=>{x.fillStyle=v;x.fillRect(0,0,W,H)};
+// ALFABETO PARAMÉTRICO: cada letra é um traço. Muda largura e altura sem engordar nem afinar o traço.
+const AL={A:['0,1 0,0 1,0 1,1','0,.62 1,.62'],B:['0,0 .94,0 .94,.5 0,.5','0,.5 1,.5 1,1 0,1 0,0'],C:['.98,0 0,0 0,1 .98,1'],E:['!1,0 0,0 0,1 1,1','0,.5 .9,.5'],F:['!1,0 0,0 0,1','0,.52 .9,.52'],G:['1,.14 1,0 0,0 0,1 1,1 1,.6 .66,.6'],I:['.5,0 .5,1'],J:['1,0 1,1 0,1 0,.7'],L:['!0,0 0,1 1,1'],M:['0,1 0,0 1,0 1,1','.5,0 .5,1'],N:['!0,1 0,0 1,1 1,0'],O:['.5,0 1,0 1,1 0,1 0,0 .5,0'],P:['0,1 0,0 1,0 1,.58 0,.58'],R:['0,1 0,0 1,0 1,.56 0,.56','.45,.56 1,1'],S:['.97,0 0,0 0,.5 1,.5 1,1 .03,1'],T:['0,0 1,0','.5,0 .5,1'],V:['!0,0 .5,1 1,0'],Z:['!0,0 1,0 0,1 1,1'],U:['0,0 0,1 1,1 1,0'],D:['0,0 .9,0 1,.12 1,.88 .9,1 0,1 0,0']};
+function letra(ch,X,Y,w,h,s,tinta,linha){s=Math.min(s,w*(ch=='I'?1:ch=='M'?.275:.41),h*.26);
+  const d=(g,esp,co)=>{g.strokeStyle=co;g.lineWidth=esp;g.lineCap='square';g.miterLimit=20;for(let v of AL[ch]){const reto=v[0]=='!';if(reto)v=v.slice(1);const P=v.split(' ').map(q=>q.split(',').map(Number)).map(([a,b])=>[X+s/2+a*(w-s),Y+s/2+b*(h-s)]);g.lineJoin='miter';g.beginPath();g.moveTo(...P[0]);for(let i=1;i<P.length;i++){if(!reto&&i<P.length-1){const r=Math.min(s*.95,Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1])*.49,Math.hypot(P[i][0]-P[i+1][0],P[i][1]-P[i+1][1])*.49);g.arcTo(...P[i],...P[i+1],r)}else g.lineTo(...P[i])}g.stroke()}};
+  if(!linha){x.save();x.beginPath();x.rect(X,Y,w,h);x.clip();d(x,s,tinta);x.restore();return}
+  k2.setTransform(1,0,0,1,0,0);k2.globalCompositeOperation='source-over';k2.clearRect(0,0,W,H);d(k2,s,tinta);k2.globalCompositeOperation='destination-out';d(k2,s-linha*2,'#000');k2.lineCap='butt';x.drawImage(aux,0,0)}
+const aux=tela(W,H),k2=aux.getContext('2d');
+// Palavra em uma caixa. pesos = largura relativa de cada letra; f(i) = [dx,dy,altura] por letra.
+// Letra que nao existe em AL (acento, numero, &...): a palavra inteira sai na FONTE da marca, sem esticar.
+function palavraFonte(pal,X,Y,larg,alt,tinta,o){const n=[...pal],v=8;x.save();x.font='900 100px '+FONTE;x.textAlign='left';x.textBaseline='alphabetic';const w=n.map(a=>x.measureText(a).width),h=x.measureText('H').actualBoundingBoxAscent,e=Math.min((larg-v*(n.length-1))/w.reduce((a,b)=>a+b),alt*.95/h),T=w.reduce((a,b)=>a+b)*e+v*(n.length-1);x.font=`900 ${100*e}px ${FONTE}`;let q=X+(larg-T)/2;
+  n.forEach((a,i)=>{const[dx,dy]=o.f?o.f(i):[0,0],y=Y+(alt+h*e)/2+dy;if(o.linha){x.strokeStyle=tinta;x.lineWidth=o.linha;x.strokeText(a,q+dx,y)}else{x.fillStyle=tinta;x.fillText(a,q+dx,y)}q+=w[i]*e+v});x.restore()}
+function palavra(pal,X,Y,larg,alt,tr,tinta,o={}){if([...pal].some(a=>!AL[a]))return palavraFonte(pal,X,Y,larg,alt,tinta,o);const n=[...pal],v=o.vao??tr*.16,ps=n.map((a,i)=>(a=='I'?.34:a=='M'?1.62:1)*(o.peso?o.peso(i,n.length):1)),tot=ps.reduce((a,b)=>a+b),u=larg-v*(n.length-1);let q=X;
+  n.forEach((a,i)=>{const w=ps[i]/tot*u,[dx,dy,ex]=o.f?o.f(i):[0,0,0];letra(a,q+dx,Y+dy,w,alt+ex,tr,tinta,o.linha);q+=w+v})}
+// Nome da marca: com o vetor oficial (marca.py --nome LOGO_MARCA / LOGO_NOVA, veja o alto do arquivo) usa os contornos dele; sem ele, a palavra.
+// tinta: so cor que o guia da marca permite; null = cores do arquivo oficial.
+function nome(pal,L,X,Y,larg,alt,tr,tinta,o={}){if(!L)return palavra(pal,X,Y,larg,alt,tr,tinta,o);const e=Math.min(larg/L.w,alt/L.h),n=L.formas.length,q=[...pal].length;
+  L.formas.forEach((f,i)=>{const[dx,dy]=o.f?o.f(n<=q?i:i*q/n):[0,0];x.save();x.translate(X+(larg-L.w*e)/2+dx,Y+(alt-L.h*e)/2+dy);x.scale(e,e);x.translate(-L.x,-L.y);const F=new Path2D(f.d);if(f.cor){x.fillStyle=tinta||f.cor;x.fill(F,f.regra)}if(f.traco){x.strokeStyle=tinta||f.traco;x.lineWidth=f.largura;x.stroke(F)}x.restore()})}
+const mola=(t,f=3.2,a=5)=>t<=0?1:Math.exp(-a*t)*Math.cos(2*Math.PI*f*t);
+const bat=(t,b=.5)=>Math.exp(-7*(t%b)); // pulso na batida
+function fatia(X,Y,r,ang){x.save();x.translate(X,Y);x.rotate(ang);x.shadowColor='#0007';x.shadowBlur=45;x.shadowOffsetX=26;x.shadowOffsetY=34;x.fillStyle='#ff8a00';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.shadowColor='#0000';x.fillStyle='#fff1cf';x.beginPath();x.arc(0,0,r*.91,0,7);x.fill();for(let i=0;i<9;i++){x.save();x.rotate(i*Math.PI*2/9);const g=x.createLinearGradient(0,0,0,-r*.85);g.addColorStop(0,'#ffc23d');g.addColorStop(1,'#ff7a00');x.fillStyle=g;x.beginPath();x.moveTo(0,-r*.07);x.quadraticCurveTo(r*.33,-r*.62,r*.2,-r*.8);x.quadraticCurveTo(0,-r*.9,-r*.2,-r*.8);x.quadraticCurveTo(-r*.33,-r*.62,0,-r*.07);x.fill();x.restore()}x.restore()}
+
+const CL='#ffb48f',LI='#f6ece4';
+const faixa=(b,i,d)=>lim((b-i)/d),io=k=>k*k*(3-2*k);
+const encaixe=u=>u>=1?1:u<=0?0:1-Math.cos(4.3*u)*(1-u)**3; // chega com impacto e para, sem ficar balançando
+const pulso=b=>Math.exp(-3.5*(b%1));
+const camera=(z,cy=960)=>{x.translate(540,cy);x.scale(z,z);x.translate(-540,-cy)};
+const recuo=(b,n=1.25)=>camera(mix(n,1,sai(lim(b/.7)))); // toda chegada: começa maior e assenta
+// Contorno do produto. Troque pelos pontos medidos no packshot (scripts/material.py silhueta).
+function contorno(cx,cy,larg){const e=larg/560,q=new Path2D(),P=SEQ.hero?[[230,-646],[230,-600],[279,-525],[279,542],[272,576],[216,646]]:[[232,-645],[232,-608],[280,-545],[280,545],[238,595],[238,610]];P.forEach(([a,b],i)=>q[i?'lineTo':'moveTo'](cx+a*e,cy+b*e));[...P].reverse().forEach(([a,b])=>q.lineTo(cx-a*e,cy+b*e));q.closePath();return q}
+// Anéis: o próprio contorno engrossa para fora. fase inteira = um anel por batida.
+function aneis(q,fase,cores,passo){x.lineJoin='round';for(let i=9;i>=0;i--){const d=(i+fase%1)*passo;if(d<=2)continue;const n=cores.length;x.strokeStyle=x.fillStyle=cores[((i-Math.floor(fase))%n+n*20)%n];x.lineWidth=2*d;x.stroke(q);x.fill(q)}}
+function sombra(cx,y,w,a=.34){x.save();x.translate(cx,y);x.scale(1,.085);const g=x.createRadialGradient(0,0,0,0,0,w);g.addColorStop(0,`rgba(20,8,8,${a})`);g.addColorStop(.55,`rgba(20,8,8,${a*.55})`);g.addColorStop(1,'rgba(20,8,8,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,w,0,7);x.fill();x.restore()}
+function texto(t,cx,base,larg,tinta,peso='900'){x.font=`${peso} 100px ${FONTE}`;const f=100*larg/x.measureText(t).width;x.font=`${peso} ${f}px ${FONTE}`;x.fillStyle=tinta;x.textAlign='center';x.textBaseline='alphabetic';x.fillText(t,cx,base);return f}
+// Produto: usa o quadro 3D quando existe; senão desenha a lata.
+const cache=new Map();let pedidos=[];
+function produto(seq,n,reserva){if(!SEQ[seq])return reserva();const S=SEQ[seq],u=`${S.pasta}/${String(n-n%S.passo).padStart(4,'0')}.webp`,im=cache.get(u);if(im)x.drawImage(im,0,0,W,H);else pedidos.push(u)}
+const lat=(v,cx,cy,larg,ang=0,giro=0,bor=0,br=0)=>lata(v,cx,cy,larg,ang,giro,bor,br);
+// objeto repetido muitas vezes: desenha uma vez em tamanho grande e carimba (a parede ficava 20x mais lenta)
+const CARIMBO=[],carimbo=v=>{if(!CARIMBO[v]){const o=CARIMBO[v]=tela(640,1000),x0=x;x=o.getContext('2d');lat(v,320,500,427,0,.02);x=x0}return CARIMBO[v]};
+
+const CENAS=[];const cena=(nome,ini,fim,draw)=>CENAS.push({nome,ini,fim,draw}); // draw(b, n): b = batidas e n = quadros desde o início da cena
+
+// 1 · LOGO CONHECIDO VIRA O NOVO: letras se encaixam, o bloco da marca inunda a tela, o nome novo desce por uma janela
+cena('logo',0,6,b=>{const onda=faixa(b,3,.7);cor(onda>=1?LJ:PT);const salto=faixa(b,5.7,.3)**3;camera(mix(6,1,sai(faixa(b,0,1.2)))*(.965+.008*b)*(1+5*salto),900);
+  if(onda>0&&onda<1){const d=onda**2;x.fillStyle=LJ;x.fillRect(540-1000*d,900-1500*d,2000*d,3000*d)}
+  nome(MARCA,window.LOGO_MARCA,60,mix(700,480,io(faixa(b,2.9,.8))),960,430,92,BR,{vao:14,f:i=>{const k=encaixe(faixa(b,.15+i*.28,.55));return[0,(i%2?1:-1)*1300*(1-k),0]}});
+  if(b>3.4){x.save();x.beginPath();x.rect(60,935,960,430);x.clip();nome(NOVA,window.LOGO_NOVA,60,935,960,430,92,PT,{vao:14,f:i=>[0,-460*(1-encaixe(faixa(b,3.6+i*.4,.6))),0]});x.restore()}});
+
+// 2 · ENTRADA: produto gira e assenta; NOVO atrás; na batida 2 os anéis nascem do contorno
+cena('hero',6,12,(b,n)=>{cor(LJ);x.save();recuo(b,1.3);if(b>=4)camera(1+.14*sai(lim((b-4)/.5))+.02*(b-4),985);const q=contorno(540,985,520);
+  if(b<2)palavra('NOVO',-60,560,1200,860,170,PT,{vao:18});else{const f=b-2,ab=sai(lim(f/.6));x.save();if(ab<1){x.beginPath();x.arc(540,985,1500*ab,0,7);x.clip()}aneis(q,Math.floor(f)+io(lim((f%1)/.55)),b<4?[LJ,PT]:[BR,LJ,PT],92);x.restore()}
+  sombra(540,1555,330);produto('hero',n,()=>lat(0,540,985,520,.05*(1-sai(lim(b/2))),mix(-1.3,.02,sai(lim(b/2.4)))+.012*Math.sin(b),b<1.6?.06*(1-b/1.6):0,faixa(b,2.2,1.2)));x.restore()});
+
+// 3 · PROMESSA: a palavra faz o que diz. LEVE sobe; FORTE cai, pesa e é erguida
+cena('promessa',12,16,b=>{if(b<2){cor(BR);x.save();recuo(b);palavra('LEVE',50,260,980,1400,140,LJ,{vao:18,f:i=>{const k=encaixe(faixa(b,i*.12,.6));return[0,1700*(1-k)-70*b*(1+.35*Math.sin(b*2.4+i*1.7)),0]}});x.restore()}
+  else{const u=b-2,cai=faixa(u,0,.35)**2,s=u>.35?Math.exp(-6*(u-.35))*70:0,er=encaixe(faixa(u,1,.6));cor(PT);x.fillStyle=LJ;const y=mix(-1500,520,cai)+s-300*er;x.fillRect(0,y+920,W,H*2);palavra('FORTE',50,y-0,980,900,120,BR,{vao:16})}});
+
+// 4 · BENEFÍCIOS: um por tela, duas batidas cada, cada um com um recorte do produto
+const BEN=[{t:['ZERO','AÇÚCAR'],f:LI,c:LJ,q:LJ,p:[1,640,1330,900,-.12]},{t:['VITAMINA','C'],f:LJ,c:BR,q:PT,p:[0,430,1360,760,.16]},{t:['BEM','GELADA'],f:PT,c:LJ,q:LI,p:[1,560,1420,1050,.05]}];
+cena('beneficios',16,22,(b,n)=>{const i=Math.min(2,Math.floor(n/(2*BEAT*FPS))),u=b-2*i,B=BEN[i],[v,cx,cy,l,a]=B.p;cor(B.f);x.save();recuo(u,1.18);
+  B.t.forEach((t,j)=>{const k=encaixe(faixa(u,j*.35,.55));x.save();x.beginPath();x.rect(0,130+j*265,W,300);x.clip();x.font=`900 100px ${FONTE}`;const larg=Math.min(940,t.length*235);const m=x.measureText(t).width,f=Math.min(100*larg/m,235);x.font=`900 ${f}px ${FONTE}`;x.fillStyle=B.c;x.textAlign='left';x.textBaseline='alphabetic';x.fillText(t,62,130+j*265+225+320*(1-k));x.restore()});
+  x.save();x.beginPath();x.rect(-90,715,W+180,H);x.clip();cor(B.q);produto('ben'+(i+1),n-Math.round(2*i*BEAT*FPS),()=>lat(v,cx+(i%2?-1:1)*700*(1-sai(lim(u/.7)))+8*u,cy,l*(1+.02*u),a+.02*u,.03*u,0,faixa(u,.5,1.2)));x.restore();x.restore()});
+
+// 5 · SABOR: ingrediente cai em cena, uma peça por batida, com quique e sombra. Troque a fatia por foto recortada ou 3D
+const quica=k=>k<=0?1700:k<.45?1700*(1-(k/.45)**2):k<.95?(q=>560*q*(1-q))((k-.45)/.5):k<1.25?(q=>110*q*(1-q))((k-.95)/.3):0;
+cena('sabor',22,26,(b,n)=>{cor(LI);x.save();recuo(b,1.2);palavra('TANGERINA',50,190,980,470,60,LJ,{vao:8,f:i=>[0,-800*(1-encaixe(faixa(b,i*.05,.5))),0]});sombra(540,1640,300,.28);
+  const F=[[235,1520,175,.3],[850,1540,165,1],[925,1330,120,.5]];F.forEach(([X,Y,r,t],i)=>i<2&&sombra(X,Y+r*.95,r*1.1,.3*(1-lim(quica(b-t)/900))));
+  fatia(F[2][0],F[2][1]-quica(b-F[2][3]),F[2][2],1.4*(1-sai(lim((b-.5)/1.3))));produto('sabor',n,()=>lat(0,540,1130,430,0,.015*b,0,faixa(b,1.4,1.4)));
+  for(const i of[0,1])fatia(F[i][0],F[i][1]-quica(b-F[i][3]),F[i][2],(i?-1:1)*(2*(1-sai(lim((b-F[i][3])/1.35)))+.04*b));x.restore()});
+
+// 6 · VERSÕES: produto parado, o mundo troca na batida. Título e produto saem do MESMO índice de quadro
+cena('versoes',26,32,(b,n)=>{const P='oozzoz',Q=BEAT*FPS,i=Math.min(P.length-1,Math.floor(n/Q+1e-6)),z=P[i]==='z';let a=i;while(a&&P[a-1]===P[i])a--;const k=Math.max(0,b-a),v=z?1:0;cor(z?LI:LJ);
+  const q=contorno(540,1100,440),h=sai(lim(k/.5));x.save();x.beginPath();x.rect(a%4<2?0:540,1100-1200*h,W,2400*h);x.clip();aneis(q,sai(lim(k/.6))*.999,z?[LI,LJ]:[LJ,PT],120);x.restore();x.fillStyle=z?LI:LJ;x.fillRect(0,0,W,500);
+  x.save();x.beginPath();x.rect(0,0,W,500);x.clip();camera(mix(1.25,1,sai(lim(k/.6)))+.012*k,500);if(z)palavra('ZERO',50,170,980,290,78,LJ,{vao:14});else palavra('ORIGINAL',50,170,980,290,60,PT,{vao:10});x.restore();
+  sombra(540,1590,280,z?.26:.36);produto('versoes',n,()=>lat(v,540,1100,440,0,-.45*(1-sai(lim(k/.95)))+.012*k,k<.5?.05*(1-k/.5):0,faixa(k,.4,.7)))});
+
+// 7 · ESCALA: um vira cem. Câmera abre e as colunas correm em sentidos opostos
+// Com 3D ligado, usa os quadros aprovados da cena de versoes: a embalagem nunca muda entre cenas
+function naParede(v,cx,cy,larg){if(!SEQ.versoes){const e=larg/427;x.drawImage(carimbo(v),cx-320*e,cy-500*e,640*e,1000*e);return}
+  const S=SEQ.versoes,n=Math.round((v?3:1)*BEAT*FPS),u=`${S.pasta}/${String(n-n%S.passo).padStart(4,'0')}.webp`,im=cache.get(u);if(!im){if(!pedidos.includes(u))pedidos.push(u);return}const z=im.width/1080,e=larg/440;x.drawImage(im,280*z,560*z,520*z,1080*z,cx-260*e,cy-540*e,520*e,1080*e)}
+cena('parede',32,35,b=>{cor(PT);x.save();camera(mix(2.7,.95,sai(lim(b/1.6))));for(let C=-1;C<7;C++)for(let r=-2;r<7;r++)naParede(((C+r)%2+2)%2,90+C*182,140+r*400+(C%2?1:-1)*(b*95-60),158);x.restore()});
+
+// 8 · TODOS JUNTOS sobre um elemento gigante da marca
+cena('dupla',35,38,(b,n)=>{cor(PT);x.save();recuo(b);x.lineWidth=150;x.strokeStyle=LJ;x.lineCap='butt';x.beginPath();x.arc(540,960,640,-Math.PI/2,-Math.PI/2+2*Math.PI*io(lim(b/1.1)));x.stroke();sombra(330,1490,280,.6);sombra(750,1490,280,.6);
+  produto('dupla',n,()=>{const e=sai(lim(b/.8));lat(0,mix(-300,330,e),970,390,-.09+.012*b,.03-.01*b);lat(1,mix(1380,750,e),970,390,.09-.012*b,-.03+.01*b)});x.restore()});
+
+// 9 · SELO: precisa funcionar parado, como pôster
+cena('selo',38,42,b=>{cor(LJ);x.save();camera(1+.012*io(faixa(b,.7,3.3))+.02*pulso(b)*(b>1?1:0));nome(MARCA,window.LOGO_MARCA,75,450,930,400,88,BR,{vao:14,f:i=>[0,-900*(1-encaixe(faixa(b,i*.05,.6))),0]});nome(NOVA,window.LOGO_NOVA,75,875,930,400,88,PT,{vao:14,f:i=>[0,1200*(1-encaixe(faixa(b,.1+i*.05,.6))),0]});
+  x.globalAlpha=1;const k=encaixe(faixa(b,.5,.55));x.save();x.beginPath();x.rect(0,1310,W,130);x.clip();texto('ORIGINAL E ZERO',540,1405+140*(1-k),930,BR);x.restore();x.restore()});
+
+async function seek(t){const N=Math.floor(lim(t,0,DUR-1e-6)*FPS+1e-6),b=(N+.5)/FPS/BEAT,s=CENAS.find(s=>b>=s.ini&&b<s.fim);
+  for(let v=0;v<2;v++){pedidos=[];x.setTransform(1,0,0,1,0,0);x.globalAlpha=1;x.globalCompositeOperation='source-over';x.save();s.draw(b-s.ini,N-Math.ceil(s.ini*BEAT*FPS-.5));x.restore();if(!pedidos.length)break;
+    await Promise.all(pedidos.map(u=>new Promise((ok,ruim)=>{const i=new Image;i.onload=()=>{cache.set(u,i);ok()};i.onerror=()=>ruim(new Error('falta o quadro '+u));i.src=u})))}
+  if(cache.size>120)for(const u of[...cache.keys()].slice(0,60))cache.delete(u)}
+window.seek=seek;window.DUR=DUR;seek(0);
+let t0=0;c.onclick=()=>{t0=t0?0:performance.now();const f=async a=>{if(!t0)return;await seek((a-t0)/1000%DUR);requestAnimationFrame(f)};requestAnimationFrame(f)};
+</script></html>

@@ -1,0 +1,6 @@
+interface:
+  display_name: "cineAIsta"
+  short_description: "Vídeo profissional de produto por código, com briefing, 3D e música"
+  icon_small: "./agents/simbolo.svg"
+  brand_color: "#FF4A12"
+  default_prompt: "Use $cineaista para criar o vídeo deste produto. Comece pelo briefing com imagens."

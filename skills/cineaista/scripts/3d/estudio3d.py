@@ -1,7 +1,7 @@
 """Estudio 3D para produto no Blender/Cycles. Sem marca: serve para lata, garrafa, pote, frasco e fruta.
 torno() cria corpo de revolucao; mat()/deixa_luz() criam material; estudio()/camera()/recorte() montam luz, camera e area de render.
 Com placa RTX: defina a variavel de ambiente CINEAISTA_GPU=1 (usa OptiX)."""
-import os, math
+import os, math, random
 import bpy
 import numpy as np
 from mathutils import Vector, Matrix
@@ -38,6 +38,35 @@ def deixa_luz(m, tinta=(.97, .975, .97, 1)):
     T = m.node_tree; out = T.nodes['Material Output']; p = T.nodes['Principled BSDF']; lp = T.nodes.new('ShaderNodeLightPath'); tr = T.nodes.new('ShaderNodeBsdfTransparent'); tr.inputs[0].default_value = tinta
     mx = T.nodes.new('ShaderNodeMixShader'); T.links.new(lp.outputs['Is Shadow Ray'], mx.inputs[0]); T.links.new(p.outputs[0], mx.inputs[1]); T.links.new(tr.outputs[0], mx.inputs[2]); T.links.new(mx.outputs[0], out.inputs['Surface'])
 def rng(a, b, s): return np.linspace(a, b, max(2, int(round((b-a)/s))+1))
+
+def gotas(raiz, obs, raio, y0, y1, semente=3, n=4000):
+    """condensacao: calotas achatadas na superficie, muitas pequenas e poucas grandes. raio(y) = raio externo na altura y."""
+    rnd = random.Random(semente); ag, _ = mat('agua', Base_Color=(1, 1, 1, 1), Roughness=0.0, IOR=1.20, Transmission_Weight=1.0); deixa_luz(ag, (.93, .93, .93, 1))
+    V, F_ = [], []; NU, NV = 16, 6; pos = []
+    def sup(y, th):
+        r = float(raio(y))
+        return Vector((r*math.sin(th), -r*math.cos(th), y))
+    tent = 0; G = {}; C = .08
+    while len(pos) < n and tent < n*6:
+        tent += 1; y = rnd.uniform(y0, y1); th = rnd.uniform(-math.pi, math.pi); s = min(.030, .0042*(1-rnd.random())**(-.48))
+        p = sup(y, th)
+        c = tuple(int(math.floor(v/C)) for v in p)
+        if any((p-q).length < (s+k)*1.12 for a in(-1, 0, 1) for b in(-1, 0, 1) for d in(-1, 0, 1) for q, k in G.get((c[0]+a, c[1]+b, c[2]+d), ())): continue
+        G.setdefault(c, []).append((p, s)); pos.append((p, s)); e = 1e-3; tu = (sup(y, th+e)-p).normalized(); tv = (sup(y+e, th)-p).normalized(); nn = tu.cross(tv).normalized()
+        if nn.dot(Vector((p.x, p.y, 0))) < 0: nn = -nn
+        al = 1+rnd.random()*.25+(rnd.random()*1.1 if s > .02 else 0); b0 = len(V); hh = s*rnd.uniform(.30, .44)
+        fa = [rnd.uniform(0, 6.28) for _ in range(2)]
+        for j in range(NV+1):
+            ph = j/NV*math.pi/2; rr = math.cos(ph)
+            for i in range(NU):
+                a = i/NU*2*math.pi; w = 1+.07*math.sin(2*a+fa[0])+.04*math.sin(3*a+fa[1])
+                q = p+tu*(s*rr*w*math.cos(a))+tv*(s*rr*w*al*math.sin(a))+nn*(hh*math.sin(ph)-.0006)
+                V.append(q[:])
+        for j in range(NV):
+            for i in range(NU): F_.append((b0+j*NU+i, b0+j*NU+(i+1) % NU, b0+(j+1)*NU+(i+1) % NU, b0+(j+1)*NU+i))
+    me = bpy.data.meshes.new('gotas'); me.from_pydata(V, [], F_); me.polygons.foreach_set('use_smooth', np.ones(len(me.polygons), bool)); me.update()
+    o = bpy.data.objects.new('gotas', me); bpy.context.scene.collection.objects.link(o); solda(o, 1e-5); o.data.materials.append(ag); o.parent = raiz; obs.append(o)
+
 
 def caixa(nome, loc, alvo, tx, ty, forca, cor=(1, 1, 1), macio=.42):
     l = bpy.data.lights.new(nome, 'AREA'); l.use_nodes = True; T = l.node_tree; em = T.nodes.get('Emission') or T.nodes.new('ShaderNodeEmission')

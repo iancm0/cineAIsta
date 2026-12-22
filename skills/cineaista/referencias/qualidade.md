@@ -19,7 +19,7 @@
 
 
 ### 3.8 Nota de qualidade (0 a 100) para o agente avaliador
-**Antes de pontuar**, medir:
+**Antes de pontuar**, rode `scripts/conferir_video.py`. À mão, os comandos são:
 ```
 ffmpeg -i v.mp4 -vf "fps=2,scale=270:-1,tile=5x6" -frames:v 1 folha.png          # folha de contato (até 15 s; 30 s: tile=6x10)
 ffmpeg -i v.mp4 -vf "scdet=threshold=10" -an -f null -              # tempos dos cortes

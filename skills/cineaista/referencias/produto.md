@@ -3,7 +3,7 @@
 Foco desta skill: lançamento, sabor novo, linha, benefício e packshot. O produto é o ator principal.
 
 ## Perguntas que não podem faltar
-Além de `entrevista.md`: quantas versões existem (sabor, zero, tamanho)? Qual é a arte plana de cada rótulo? Quais benefícios podem ser ditos e com qual fonte? Existe selo, patrocínio ou aviso legal na embalagem? É lançamento com data para sair?
+O briefing completo está em `entrevista.md`. Confira se estas foram respondidas: quantas versões existem (sabor, zero, tamanho)? Qual é a arte plana de cada rótulo? Quais benefícios podem ser ditos e com qual fonte? Existe selo, patrocínio ou aviso legal na embalagem? É lançamento com data para sair?
 
 ## Estrutura de lançamento (20 a 25 s, vertical)
 | Parte | Peso | O que acontece |
