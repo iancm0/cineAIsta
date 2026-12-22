@@ -83,3 +83,10 @@ Pedido pronto para uma parte:
 5. Versões de 6 e 15 s pensadas desde o roteiro, não cortadas depois.
 6. Capa: escolher o quadro que funciona parado na grade da rede.
 7. Testar mudo e em celular com brilho baixo.
+
+## Segunda versão no outro formato (vertical e horizontal)
+- **Recompor, nunca cortar.** Mesma trilha, mesmas batidas e mesmos quadros 3D transparentes; muda só a composição. Na horizontal, texto de um lado e produto do outro funciona na maioria das cenas; a parede ganha mais colunas e o fecho ganha o produto dos dois lados da marca.
+- **Não precisa renderizar o 3D de novo** se os quadros têm fundo transparente. Se a garrafa sai pela borda do quadro 3D, essa borda precisa cair fora da tela ou dentro de um painel; senão aparece um corte reto.
+- **Miolo da letra não pode fechar.** Em letra que estica, limitar o traço a cerca de 38% da largura média da letra e 25% da altura. Sem isso, ENERGIA, SUA e PARA ficaram ilegíveis ao apertar.
+- **Tempo de leitura:** frase longa ou aviso com asterisco fica pelo menos 1,3 s (3 batidas a 139 BPM); uma palavra só, 0,9 s.
+- **Alongou uma cena, olhe o último quadro dela em tamanho real.** O produto continuou se movendo e cobriu a primeira letra do texto; o quadro do meio estava perfeito.
