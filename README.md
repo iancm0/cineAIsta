@@ -45,4 +45,4 @@ Programas: Python 3.10+, Google Chrome e FFmpeg. Blender para 3D; com placa RTX 
 ![Outros modelos em código](assets/exemplos.png)
 
 ## Uso responsável
-As referências servem para estudar técnica, não para copiar obra, trilha, frase ou visual de outra marca. As marcas citadas pertencem aos seus donos. **A pasta `biblioteca/` tem quadros de vídeos de terceiros, só para estudo: mantenha este repositório privado ou retire a pasta (e o histórico dela) antes de abrir ao público.** TOMBO é uma marca inventada para os exemplos. Confira a licença de cada foto, fonte e música antes de publicar.
+As referências servem para estudar técnica, não para copiar obra, trilha, frase ou visual de outra marca. As marcas citadas pertencem aos seus donos. **A pasta `biblioteca/` tem folhas de quadros de vídeos de terceiros, só para estudo de técnica, com link para cada original em `referencias/biblioteca.md`. Os direitos são dos autores e das marcas; não reutilize os quadros em peças. É titular e quer que uma imagem saia? Abra uma issue.** TOMBO é uma marca inventada para os exemplos. Confira a licença de cada foto, fonte e música antes de publicar.
