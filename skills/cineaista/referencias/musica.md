@@ -25,7 +25,7 @@ Pergunte: se o primeiro gole ou uso tivesse um som, qual seria? Use as respostas
 5. **Espaço para a marca:** sem voz por cima de frase importante. Letra de música é conferida palavra por palavra.
 6. **Fim possível:** dá para terminar numa batida forte ou cortar seco, sem sumir no meio da frase.
 
-Ofereça **3 direções diferentes**, com uma frase de motivo para cada, e recomende uma. A pessoa ouve e escolhe. Você mede; não diga que "ficou boa" se não escutou.
+Ofereça **3 direções diferentes**, com uma frase de motivo para cada, e recomende uma. A pessoa ouve e escolhe. Você mede; não diga que "ficou boa" se não escutou. Quem escuta é o Gemini: `escuta.md`.
 
 ## 3. Meça e encaixe
 `python scripts/trilha.py medir musica.mp3 --batidas 42`

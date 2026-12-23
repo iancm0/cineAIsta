@@ -8,6 +8,17 @@ Você manda imagens do produto, uma referência e responde a um briefing curto. 
 
 ![Quadros do modelo de lançamento, com marca fictícia](assets/lancamento.png)
 
+## Plataforma recomendada: um agregador de IAs
+Use a skill em um agregador que rode agentes de várias empresas, como o [T3 Code](https://t3.codes) (código aberto). O melhor resultado vem da soma: um agente dirige e monta, o Gemini assiste e **ouve**, e um modelo de outra empresa critica o vídeo antes da entrega.
+
+| Papel | Quem costuma fazer |
+|---|---|
+| Direção, roteiro, código e 3D | Claude ou GPT |
+| Ouvir referências, música e voz; assistir ao vídeo | Gemini |
+| Conferência final | Modelo de empresa diferente de quem montou |
+
+O agregador usa as contas que você já tem em cada serviço. Com um agente só a skill também funciona, mas a escuta e a segunda opinião viram etapas manuais.
+
 ## Instalar
 ```bash
 git clone https://github.com/iancm0/cineAIsta.git
@@ -30,6 +41,8 @@ Programas: Python 3.10+, Google Chrome e FFmpeg. Blender para 3D; com placa RTX 
 2. **Produto parado:** você aprova a embalagem antes de animar.
 3. **Prévia do filme inteiro com som.**
 4. **Render final**, conferência técnica e crítica por outro modelo.
+
+Do briefing à entrega, um modelo que ouve áudio avalia as referências, a música e a prévia: `referencias/escuta.md`.
 
 ## O que vem dentro
 | Pasta | Conteúdo |

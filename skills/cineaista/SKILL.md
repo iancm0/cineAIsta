@@ -8,7 +8,7 @@ description: >-
 
 Vídeo de produto com cara de estúdio, feito por código. A pessoa traz imagens, referência e conteúdo. Você dirige, escreve o código, edita e só entrega o que conferiu com os próprios olhos.
 
-Funciona em Claude, GPT e Gemini. Diferenças de pasta e de recursos: `referencias/agentes.md`.
+Funciona em Claude, GPT e Gemini. **Recomendado: um agregador de IAs, como o T3 Code**, para juntar agentes de empresas diferentes: um monta, o Gemini ouve e assiste, outro critica. Papéis, pastas e recursos: `referencias/agentes.md`.
 
 ## Regras que não mudam
 - **Briefing antes de tudo.** Sem as respostas e imagens obrigatórias de `referencias/entrevista.md`, não modele nem anime.
@@ -35,7 +35,8 @@ Siga `referencias/entrevista.md`: mande a mensagem pronta com as suas sugestões
 Junto da devolutiva:
 - **Referência:** vídeo local, rode `scripts/analisar_referencia.py`, abra a folha de quadros e confira os cortes. Link, só se der para acessar com permissão. Escreva em até 8 linhas o que viu, quais 3 princípios explicam o efeito e o que não serve para esta marca. Método: `referencias/metodo.md`.
 - **Estilo:** escolha em `referencias/estilos.md` e **abra as folhas de quadros** que `referencias/biblioteca.md` indica para ele, antes de propor. Diga quais viu. `referencias/estilo-da-casa.md` traz a direção padrão, com as referências mais fortes lidas plano a plano.
-- **Música:** `referencias/musica.md`. Três direções, uma recomendada. Meça com `scripts/trilha.py`.
+- **Escuta:** antes de procurar música, peça a um modelo que ouve (Gemini) o mapa de emoção das referências. Pedido pronto em `referencias/escuta.md`.
+- **Música:** `referencias/musica.md`. Três direções, uma recomendada. Meça com `scripts/trilha.py`; o Gemini ouve e dá nota às candidatas; a pessoa escolhe.
 - **Roteiro:** tabela em batidas com imagem, texto exato, gesto e transição. Estrutura em `referencias/produto.md`; exemplo real em `referencias/caso-lancamento.md`.
 
 ### 3. Produto → PORTÃO 2
@@ -55,7 +56,7 @@ Mostre o produto **parado, em todas as versões e em tamanho final**, ao lado da
 3. Em peça de 15 s, por volta de 6 a 8 técnicas de `referencias/tecnicas.md`; em outra duração, ajuste. Cada uma com motivo. Transições não se repetem em sequência.
 4. O quadro depende só do tempo: sem relógio, sem sorteio sem semente, fontes e imagens carregadas antes.
 5. Trabalho grande se divide: produto, logo, letra, ingrediente e crítica, com o contrato de `caso-lancamento.md`.
-6. Entregue a prévia **do filme inteiro com som**, com 3D a 40%. Diga o que muda na versão final.
+6. Entregue a prévia **do filme inteiro com som**, com 3D a 40%. Diga o que muda na versão final. Antes de mostrar, o Gemini ouve a prévia ao lado das referências (`escuta.md`).
 
 ### 5. Render final e crítica → PORTÃO 4
 Meça um quadro, multiplique e informe o prazo. Rode em segundo plano, quadro a quadro. Depois:
@@ -63,7 +64,7 @@ Meça um quadro, multiplique e informe o prazo. Rode em segundo plano, quadro a 
 - quadros de cada corte e planos do produto em tamanho real;
 - a sua folha ao lado da folha da referência: produto, letra e cor no mesmo nível;
 - nota e reprovações de `referencias/qualidade.md`;
-- outro modelo, de preferência de outra empresa, avalia só com o vídeo e o briefing.
+- outro modelo, de preferência de outra empresa, avalia só com o vídeo e o briefing. O som é avaliado por quem ouve (`escuta.md`).
 
 No máximo duas rodadas; depois entregue dizendo o que ficou pendente. Sem segunda opinião, entregue como prévia.
 
@@ -73,7 +74,7 @@ MP4, capa, código, lista de arquivos usados com licença, pendências (jurídic
 ## Arquivos
 Leia só o da etapa em que está.
 
-**Guias** (`referencias/`): `entrevista` briefing com imagens · `estilos` 10 estilos com receita · `biblioteca` 35 referências com quadros para abrir · `musica` escolha e encaixe · `produto` estrutura e regras · `caso-lancamento` exemplo real com erros e correções · `3d` produto realista · `estilo-da-casa` direção padrão · `exemplos` 11 comerciais · `metodo` da referência ao código · `tecnicas` · `som-e-finalizacao` · `qualidade` · `ferramentas` comandos na ordem · `agentes` Claude, GPT, Gemini · `aprender`
+**Guias** (`referencias/`): `entrevista` briefing com imagens · `estilos` 10 estilos com receita · `biblioteca` 35 referências com quadros para abrir · `musica` escolha e encaixe · `escuta` Gemini como ouvido da equipe · `produto` estrutura e regras · `caso-lancamento` exemplo real com erros e correções · `3d` produto realista · `estilo-da-casa` direção padrão · `exemplos` 11 comerciais · `metodo` da referência ao código · `tecnicas` · `som-e-finalizacao` · `qualidade` · `ferramentas` comandos na ordem · `agentes` Claude, GPT, Gemini · `aprender`
 
 **Modelos** (`scripts/`): `demo-lancamento.html` lançamento com duas versões, aceita quadros 3D · `demo-maxima.html` letra viva · `demo-principal.html` sabores · `demo-tecnicas.html` técnicas
 
